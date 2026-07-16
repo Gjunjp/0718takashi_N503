@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N5旅遊日語實戰講義03</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', 'Kosugi Maru', sans-serif;
+            background-color: #fdfbf7;
+            overflow-x: hidden;
+        }
+
+        .bg-macaron-pink { background-color: #FFB7B2; }
+        .bg-macaron-blue { background-color: #B5EAD7; }
+        .bg-macaron-yellow { background-color: #FFDAC1; }
+        .bg-macaron-purple { background-color: #E2F0CB; } 
+        .bg-macaron-lavender { background-color: #C7CEEA; }
+        
+        .text-macaron-dark { color: #5a5a5a; }
+        .text-highlight { color: #FF9AA2; }
+
+        ruby {
+            ruby-align: center;
+            font-size: 1.25rem;
+            margin: 0 0.1em;
+        }
+        rt {
+            font-size: 0.6rem;
+            color: #888;
+            font-weight: normal;
+            transform: translateY(-0.1em);
+        }
+
+        .slide-container {
+            position: relative;
+            width: 100%;
+            height: 65vh; 
+            min-height: 400px;
+            perspective: 1000px;
+            overflow: hidden;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: all 0.5s ease-in-out;
+            transform: translateX(100%);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            box-sizing: border-box;
+            background: white;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            z-index: 10;
+        }
+
+        .slide.prev-slide {
+            opacity: 0;
+            transform: translateX(-100%);
+            z-index: 5;
+        }
+
+        .btn-cute {
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn-cute:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        .btn-cute:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .answer-choice {
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .answer-choice:hover {
+            transform: scale(1.02);
+            border-color: #FFB7B2;
+        }
+        .answer-choice.selected {
+            background-color: #FFB7B2;
+            color: white;
+            font-weight: bold;
+            border-color: #FF9AA2;
+        }
+        .answer-choice.correct {
+            background-color: #B5EAD7;
+            color: #2c5e47;
+            border-color: #8FD8BD;
+        }
+        .answer-choice.wrong {
+            background-color: #ffcccc;
+            color: #cc0000;
+        }
+
+        .feedback-msg {
+            opacity: 0;
+            transition: opacity 0.3s;
+            height: 0;
+            overflow: hidden;
+        }
+        .feedback-msg.show {
+            opacity: 1;
+            height: auto;
+            margin-top: 1rem;
+        }
+
+        .page-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ddd;
+            margin: 0 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .page-indicator.active {
+            background-color: #FF9AA2;
+            transform: scale(1.3);
+        }
+        
+        .content-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .content-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 4px;
+        }
+        .content-scroll::-webkit-scrollbar-thumb {
+            background: #C7CEEA; 
+            border-radius: 4px;
+        }
+        .content-scroll::-webkit-scrollbar-thumb:hover {
+            background: #aab4db; 
+        }
+    </style>
+</head>
+<body class="text-macaron-dark flex flex-col items-center justify-center min-h-screen p-4 md:p-8">
+
+    <div class="w-full max-w-4xl flex flex-col items-center">
+        
+        <header class="w-full text-center mb-6">
+            <h1 class="text-3xl md:text-4xl font-bold text-highlight flex items-center justify-center gap-3">
+                <span class="text-4xl">✈️</span> 
+                五級 <ruby>文法<rt>ぶんぽう</rt></ruby>で<ruby>旅行<rt>りょこう</rt></ruby>！
+                <span class="text-4xl">🌸</span>
+            </h1>
+            <p class="text-gray-500 mt-2 text-sm md:text-base">文法考題變身旅遊實戰會話（共 二十 頁）</p>
+        </header>
+
+        <div id="slide-container" class="slide-container bg-white border-4 border-white">
+            <!-- 幻燈片將由腳本注入 -->
+        </div>
+
+        <div class="w-full mt-6 flex justify-between items-center px-2">
+            <button id="btn-prev" class="btn-cute bg-macaron-lavender text-gray-700 font-bold py-2 px-6 rounded-full disabled:opacity-50 disabled:cursor-not-allowed">
+                ← <ruby>前<rt>まえ</rt></ruby>へ
+            </button>
+            
+            <div id="pagination" class="flex flex-wrap justify-center max-w-[200px] md:max-w-md gap-y-2">
+                <!-- 頁碼點點將由腳本注入 -->
+            </div>
+
+            <button id="btn-next" class="btn-cute bg-macaron-yellow text-gray-700 font-bold py-2 px-6 rounded-full disabled:opacity-50 disabled:cursor-not-allowed">
+                <ruby>次<rt>つぎ</rt></ruby>へ →
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const pagesData = [
+            {
+                type: 'intro',
+                title: '第一部分：頻率與行程規劃',
+                bgColor: 'bg-macaron-pink',
+                content: `
+                    <div class="flex flex-col items-center justify-center h-full text-center space-y-6">
+                        <div class="text-6xl mb-4">🗓️ ⛩️</div>
+                        <h2 class="text-2xl font-bold">介紹你的日本之旅！</h2>
+                        <p class="text-lg">旅行時常遇到當地人熱情搭話，<br>這時候學會表達「來過幾次」跟「要去哪裡」非常實用喔！</p>
+                        <div class="mt-4 p-4 bg-white/50 rounded-xl inline-block text-left">
+                            <p class="font-bold border-b border-gray-300 mb-2">重點文法提示：</p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li>時間區間 ＋ に ＋ 次數</li>
+                                <li>名詞 ＋ や ＋ 名詞 (舉例代表性的事物)</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                type: 'grammar_mcq',
+                title: '問題一：頻率的說法',
+                bgColor: 'bg-white',
+                question: '<ruby>私<rt>わたし</rt></ruby>は<ruby>一か月<rt>いっかげつ</rt></ruby>（　　）２<ruby>回<rt>かい</rt></ruby>、ギターを<ruby>習<rt>なら</rt></ruby>っています。',
+                options: ['も', 'が', 'を', 'に'],
+                answer: 3,
+                explanation: '表示「在某個時間長度內做幾次」時，要在時間後面加上「に」。'
+            },
+            {
+                type: 'practice',
+                title: '實戰演練：表達來日本的次數',
+                bgColor: 'bg-macaron-yellow',
+                content: `
+                    <div class="flex flex-col h-full space-y-4">
+                        <div class="text-center text-4xl mb-2">✈️</div>
+                        <p class="text-lg font-bold">情境：居酒屋老闆熱情地問你，你是第一次來日本嗎？你想告訴他你很愛日本，一年會來兩次。</p>
+                        <div class="bg-white p-4 rounded-xl border-2 border-dashed border-gray-300 my-4 flex-grow">
+                            <p class="text-gray-500 text-sm mb-2">把原本的「學吉他」換成「來日本」：</p>
+                            <p class="text-xl mb-4 leading-relaxed">
+                                「いいえ、<ruby>一年<rt>いちねん</rt></ruby>に <span class="text-highlight font-bold border-b-2 border-highlight px-2">２<ruby>回<rt>かい</rt></ruby></span> 、<ruby>日本<rt>にほん</rt></ruby>へ<ruby>来<rt>き</rt></ruby>ます！」
+                            </p>
+                            <p class="text-sm text-gray-500 mt-4">💡 這句話講出來，老闆一定會很開心送你小菜！</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                type: 'grammar_mcq',
+                title: '問題二：列舉行程',
+                bgColor: 'bg-white',
+                question: '<ruby>日曜日<rt>にちようび</rt></ruby>に<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>（　　）さんぽをします。',
+                options: ['へ', 'も', 'や', 'は'],
+                answer: 2,
+                explanation: '「や」用來列舉兩項以上「代表性」的事物，暗示還有其他沒說出來的活動。'
+            },
+            {
+                type: 'practice',
+                title: '實戰演練：規劃觀光行程',
+                bgColor: 'bg-macaron-purple',
+                content: `
+                    <div class="flex flex-col h-full space-y-4">
+                        <div class="text-center text-4xl mb-2">🏯</div>
+                        <p class="text-lg font-bold">情境：朋友問你明天在京都要幹嘛？你想說會去寺廟跟神社走走。</p>
+                        <div class="bg-white p-4 rounded-xl border-2 border-dashed border-gray-300 my-4 flex-grow">
+                            <p class="text-gray-500 text-sm mb-2">運用剛剛的「や」：</p>
+                            <p class="text-xl mb-4 leading-relaxed">
+                                「<ruby>京都<rt>きょうと</rt></ruby>で お<ruby>寺<rt>てら</rt></ruby> <span class="text-highlight font-bold border-b-2 border-highlight px-2">や</span> <ruby>神社<rt>じんじゃ</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。」
+                            </p>
+                            <div class="flex items-start gap-3 mt-4">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 text-xl">🧑🏻</div>
+                                <div>
+                                    <p class="font-bold text-sm text-gray-600">朋友（老師扮演）：</p>
+                                    <p>「いいですね！私も行きたいです。」</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                type: 'intro',
+                title: '第二部分：地點與想要的東西',
+                bgColor: 'bg-macaron-blue',
+                content: `
+                    <div class="flex flex-col items-center justify-center h-full text-center space-y-6">
+                        <div class="text-6xl mb-4">📍 🛍️</div>
+                        <h2 class="text-2xl font-bold">在正確的地方，要對正確的東西！</h2>
+                        <p class="text-lg">接下來這兩題，能幫助你精準表達「在哪裡做什麼事」，以及最重要的「我想要買這個！」</p>
+                    </div>
+                `
+            },
+            {
+                type: 'grammar_mcq',
+                title: '問題三：動作發生的場所',
+                bgColor: 'bg-white',
+                question: '<ruby>私<rt>わたし</rt></ruby>の<ruby>母<rt>はは</rt></ruby>は<ruby>銀行<rt>ぎんこう</rt></ruby>（　　）はたらいています。',
+                options: ['が', 'で', 'へ', 'に'],
+                answer: 1,
+                explanation: '表示「動作發生的場所」時，地點後面要使用助詞「で」。'
+            },
+            {
+                type: 'practice',
+                title: '實戰演練：在哪裡吃東西',
+                bgColor: 'bg-macaron-lavender',
+                content: `
+                    <div class="flex flex-col h-full space-y-4">
+                        <div class="text-center text-4xl mb-2">🍜</div>
+                        <p class="text-lg font-bold">情境：在超商買完泡麵，店員問你需要熱水嗎？你說不用了，你要在飯店吃。</p>
+                        <div class="bg-white p-4 rounded-xl border-2 border-dashed border-gray-300 my-4 flex-grow">
+                             <p class="text-xl mb-4 leading-relaxed">
+                                「いいえ、だいじょうぶです。<br>ホテル <span class="text-highlight font-bold border-b-2 border-highlight px-2">で</span> <ruby>食<rt>た</rt></ruby>べます。」
+                            </p>
+                            <p class="text-gray-500 text-sm mt-4">💡 只要記得「地點＋で＋動作」，到哪裡都能溝通無礙喔！</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                type: 'grammar_mcq',
+                title: '問題四：表達慾望',
+                bgColor: 'bg-white',
+                question: '<ruby>私<rt>わたし</rt></ruby>は<ruby>新<rt>あたら</rt></ruby>しいカメラ（　　）ほしいです。',
+                options: ['で', 'か', 'に', 'が'],
+                answer: 3,
+                explanation: '表達「想要某個物品」時，對象語要用助詞「が」加上「ほしい」。'
+            },
+            {
+                type: 'practice',
+                title: '實戰演練：請店員拿商品',
+                bgColor: 'bg-macaron-pink',
+                content: `
+                    <div class="flex flex-col h-full space-y-4">
+                        <div class="text-center text-4xl mb-2">🙋🏻‍♂️</div>
+                        <p class="text-lg font-bold">情境：在 Yodobashi 電器行，你想請店員把櫥窗裡鎖著的那台相機拿給你看看。</p>
+                        <div class="bg-white p-4 rounded-xl border-2 border-dashed border-gray-300 my-4 flex-grow">
+                            <p class="text-gray-500 text-sm mb-2">結合剛剛學會的句型：</p>
+                            <p class="text-xl mb-4 leading-relaxed">
+                                「すみません、このカメラ <span class="text-highlight font-bold border-b-2 border-highlight px-2">が</span> ほしいんですが。」
+                            </p>
+                            <div class="flex items-start gap-3 mt-4">
+                                <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center flex-shrink-0 text-xl">👩🏻‍💼</div>
+                                <div>
+                                    <p class="font-bold text-sm text-gray-600">店員（老師扮演）：</p>
+                                    <p>「はい、かしこまりました。少々お待ちください。」（好的，請稍候。）</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                type: 'intro',
+                title: '第三部分：購物與美食評價',
+                bgColor: 'bg-macaron-yellow',
+                content: `
+                    <div class="flex flex-col items-center justify-center h-full text-center space-y-6">
+                        <div class="text-6xl mb-4">🤤 💸</div>
+                        <h2 class="text-2xl font-bold">太貴了不買！這家比較好吃！</h2>
+                        <p class="text-lg">出國總會遇到要「比較」和「拒絕」的場合，這時候這兩個五級文法就是你的好幫手。</p>
+                    </div>
+                `
+            },
+            {
+                type: 'grammar_mcq',
+                title: '問題五：全面否定',
+                bgColor: 'bg-white',
+                question: 'きのう <ruby>私<rt>わたし</rt></ruby>はデパートに<ruby>行<rt>い</rt></ruby>きましたが、（　　）<ruby>買<rt>か</rt></ruby>いませんでした。',
+                options: ['何を', '何も', '何か', '何に'],
+                answer: 1,
+                explanation: '「疑問詞＋も＋否定形」表示全面否定。這裡的意思是「什麼都沒買」。'
+            },
+            {
+                type: 'practice',
+                title: '實戰演練：什麼都沒買',
+                bgColor: 'bg-macaron-purple',
+                content: `
+                    <div class="flex flex-col h-full space-y-4">
+                        <div class="text-center text-4xl mb-2">🤷🏻‍♀️</div>
+                        <p class="text-lg font-bold">情境：旅伴問你剛剛去商店街逛了半天，買了什麼？你說因為東西太貴了，什麼都沒買。</p>
+                        <div class="bg-white p-4 rounded-xl border-2 border-dashed border-gray-300 my-4 flex-grow">
+                            <p class="text-xl mb-4 leading-relaxed">
+                                「<ruby>高<rt>たか</rt></ruby>かったですから、 <span class="text-highlight font-bold border-b-2 border-highlight px-2"><ruby>何<rt>なに</rt></ruby>も</span> <ruby>買<rt>か</rt></ruby>いませんでした。」
+                            </p>
+                            <p class="text-gray-500 text-sm mt-4">💡 如果是說「什麼都沒吃」，就可以替換成「何も 食べませんでした」喔！</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                type: 'grammar_mcq',
+                title: '問題六：強調程度',
+                bgColor: 'bg-white',
+                question: 'Ａ<ruby>食堂<rt>しょくどう</rt></ruby>のラーメンは、<ruby>大学<rt>だいがく</rt></ruby>の<ruby>食堂<rt>しょくどう</rt></ruby>のラーメンより（　　）おいしいです。',
+                options: ['あまり', 'すぐ', 'ずっと', 'いちばん'],
+                answer: 2,
+                explanation: '比起 B，A「更（很多）」... 時，用「ずっと」來大幅加強後方形容詞的程度。'
+            },
+            {
+                type: 'practice',
+                title: '實戰演練：極度讚嘆美食',
+                bgColor: 'bg-macaron-blue',
+                content: `
+                    <div class="flex flex-col h-full space-y-4">
+                        <div class="text-center text-4xl mb-2">🥩</div>
+                        <p class="text-lg font-bold">情境：你吃了一口 A5 等級的黑毛和牛，驚為天人，忍不住跟老闆讚嘆這個比平常吃的肉好吃太多了！</p>
+                        <div class="bg-white p-4 rounded-xl border-2 border-dashed border-gray-300 my-4 flex-grow">
+                            <p class="text-xl mb-4 leading-relaxed">
+                                「このお<ruby>肉<rt>にく</rt></ruby>は、 <span class="text-highlight font-bold border-b-2 border-highlight px-2">ずっと</span> おいしいです！」
+                            </p>
+                            <div class="flex items-start gap-3 mt-4">
+                                <div class="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center flex-shrink-0 text-xl">👨🏻‍🍳</div>
+                                <div>
+                                    <p class="font-bold text-sm text-gray-600">老闆（老師扮演）：</p>
+                                    <p>「ありがとうございます！黒毛和牛ですからね！」</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                type: 'intro',
+                title: '第四部分：詢價與綜合演練',
+                bgColor: 'bg-macaron-lavender',
+                content: `
+                    <div class="flex flex-col items-center justify-center h-full text-center space-y-6">
+                        <div class="text-6xl mb-4">💰 🛒</div>
+                        <h2 class="text-2xl font-bold">爆買前必備的最強句型！</h2>
+                        <p class="text-lg">最後一個關卡，我們要把詢問價錢，以及今天學過的所有文法串起來，來場唐吉訶德大採購對話！</p>
+                    </div>
+                `
+            },
+            {
+                type: 'grammar_mcq',
+                title: '問題七：詢問價錢',
+                bgColor: 'bg-white',
+                question: '（<ruby>店<rt>みせ</rt></ruby>で）A「このペンは（　　）ですか。」<br>B「百<ruby>円<rt>えん</rt></ruby>です。」',
+                options: ['いくら', 'いくつ', 'どれ', 'どうして'],
+                answer: 0,
+                explanation: '最基本但也最重要的單字：「いくら」用於詢問價錢多少。'
+            },
+            {
+                type: 'practice',
+                title: '實戰演練：免稅店問價格',
+                bgColor: 'bg-macaron-pink',
+                content: `
+                    <div class="flex flex-col h-full space-y-4">
+                        <div class="text-center text-4xl mb-2">💊</div>
+                        <p class="text-lg font-bold">情境：在藥妝店，你拿著一盒沒有貼標價的眼藥水，找店員詢問價格。</p>
+                        <div class="bg-white p-4 rounded-xl border-2 border-dashed border-gray-300 my-4 flex-grow">
+                            <p class="text-xl mb-4 leading-relaxed">
+                                「すみません、この<ruby>薬<rt>くすり</rt></ruby>は <span class="text-highlight font-bold border-b-2 border-highlight px-2">いくら</span> ですか？」
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                type: 'practice',
+                title: '總複習：藥妝店綜合會話',
+                bgColor: 'bg-macaron-yellow',
+                content: `
+                    <div class="flex flex-col h-full space-y-4">
+                        <div class="text-center text-4xl mb-2">👑</div>
+                        <p class="text-lg font-bold">任務：挑戰不看小抄，完成整套購物對話！</p>
+                        
+                        <div class="bg-white p-4 rounded-xl border-2 border-dashed border-macaron-yellow flex-grow flex flex-col justify-center">
+                            <p class="font-bold text-gray-500 mb-4">請依照中文提示，用日語跟店員對話：</p>
+                            <div class="space-y-4 text-lg">
+                                <p>👉 你說：<span class="text-highlight font-bold">（不好意思，這罐化妝水多少錢？）</span></p>
+                                <p class="text-sm text-gray-400 mt-1">提示：化粧水（けしょうすい）、多少錢</p>
+                                
+                                <p class="mt-4">👩🏻‍💼 店員：「こちらは 8,000円です。」</p>
+                                <p>👉 你說：<span class="text-highlight font-bold">（有點貴... 算了，我什麼都不買。）</span></p>
+                                <p class="text-sm text-gray-400 mt-1">提示：高いですね...、什麼都不買</p>
+                                
+                                <p class="mt-4">👩🏻‍💼 店員：「わかりました。ありがとうございました。」</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                type: 'intro',
+                title: '完成測驗！',
+                bgColor: 'bg-macaron-blue',
+                content: `
+                    <div class="flex flex-col items-center justify-center h-full text-center space-y-6">
+                        <div class="text-6xl mb-4">🥳 🎊</div>
+                        <h2 class="text-2xl font-bold">太棒了！你的日文變厲害了！</h2>
+                        <p class="text-lg">我們今天不僅學會了各種實用的五級文法，還能在購物跟吃飯時拿來應對進退。</p>
+                        <div class="mt-8">
+                            <p class="text-xl font-bold text-gray-700">おつかれさまでした！</p>
+                            <p class="text-md text-gray-500 mt-2">（今天辛苦啦！）</p>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        let currentPageIndex = 0;
+        const container = document.getElementById('slide-container');
+        const pagination = document.getElementById('pagination');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+
+        function createSlideHTML(page, index) {
+            let innerHTML = '';
+            
+            if (page.type === 'intro' || page.type === 'practice') {
+                innerHTML = `
+                    <div class="flex-grow flex flex-col">
+                        <h2 class="text-xl md:text-2xl font-bold mb-4 border-b-2 border-white pb-2 text-gray-800">${page.title}</h2>
+                        <div class="flex-grow content-scroll overflow-y-auto">
+                            ${page.content}
+                        </div>
+                    </div>
+                `;
+            } else if (page.type === 'grammar_mcq') {
+                innerHTML = `
+                    <div class="flex-grow flex flex-col">
+                        <h2 class="text-xl md:text-2xl font-bold mb-4 text-gray-800 border-b-2 pb-2">${page.title} <span class="text-sm font-normal text-gray-500 ml-2">五級 歷屆考題</span></h2>
+                        <div class="bg-gray-50 p-4 rounded-xl text-lg md:text-xl mb-6 shadow-inner leading-loose">
+                            ${page.question}
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                            ${page.options.map((opt, i) => `
+                                <div class="answer-choice p-3 rounded-lg text-center border-gray-200 border bg-white" onclick="checkAnswer(${index}, ${i}, this)">
+                                    ${i + 1}. ${opt}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div id="feedback-${index}" class="feedback-msg bg-white/80 p-4 rounded-lg border-l-4 border-highlight text-sm text-gray-700">
+                            <span class="font-bold text-highlight">解析：</span> ${page.explanation}
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="slide ${page.bgColor} shadow-lg" id="slide-${index}">
+                    ${innerHTML}
+                    <div class="mt-auto pt-4 text-right text-sm font-bold opacity-30 w-full">
+                        ${index + 1} / ${pagesData.length}
+                    </div>
+                </div>
+            `;
+        }
+
+        function initDeck() {
+            let allSlidesHTML = '';
+            pagesData.forEach((page, index) => {
+                allSlidesHTML += createSlideHTML(page, index);
+            });
+            container.innerHTML = allSlidesHTML;
+
+            let dotsHTML = '';
+            pagesData.forEach((_, index) => {
+                dotsHTML += `<div class="page-indicator" onclick="goToPage(${index})" id="dot-${index}"></div>`;
+            });
+            pagination.innerHTML = dotsHTML;
+
+            updateView();
+        }
+
+        window.checkAnswer = function(pageIndex, selectedOptionIndex, element) {
+            const page = pagesData[pageIndex];
+            const choices = document.querySelectorAll(`#slide-${pageIndex} .answer-choice`);
+            const feedback = document.getElementById(`feedback-${pageIndex}`);
+            
+            choices.forEach(c => {
+                c.classList.remove('selected', 'correct', 'wrong');
+            });
+
+            element.classList.add('selected');
+
+            if (selectedOptionIndex === page.answer) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('wrong');
+                choices[page.answer].classList.add('correct');
+            }
+
+            feedback.classList.add('show');
+        }
+
+        function updateView() {
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev-slide');
+                if (index === currentPageIndex) {
+                    slide.classList.add('active');
+                    const scrollArea = slide.querySelector('.content-scroll');
+                    if(scrollArea) scrollArea.scrollTop = 0;
+                } else if (index < currentPageIndex) {
+                    slide.classList.add('prev-slide');
+                }
+            });
+
+            const dots = document.querySelectorAll('.page-indicator');
+            dots.forEach((dot, index) => {
+                if (index === currentPageIndex) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+
+            btnPrev.disabled = currentPageIndex === 0;
+            btnNext.disabled = currentPageIndex === pagesData.length - 1;
+        }
+
+        window.goToPage = function(index) {
+            if (index >= 0 && index < pagesData.length) {
+                currentPageIndex = index;
+                updateView();
+            }
+        }
+
+        btnPrev.addEventListener('click', () => {
+            goToPage(currentPageIndex - 1);
+        });
+
+        btnNext.addEventListener('click', () => {
+            goToPage(currentPageIndex + 1);
+        });
+
+        window.onload = initDeck;
+
+    </script>
+</body>
+</html>
